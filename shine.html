@@ -11,7 +11,12 @@
   <link rel="manifest" href="/launch/manifest.json" />
   <link rel="apple-touch-icon" href="/launch/icon.svg" />
   <title>Launch Pad · Check-In</title>
-  <script>window.CAMP_API = '/api';</script>
+  <script>
+    // Paste your Firebase Realtime Database URL below.
+    // Get it from: console.firebase.google.com → your project → Realtime Database
+    // Example: https://my-project-default-rtdb.firebaseio.com
+    window.FIREBASE_URL = 'https://acfc-camp-default-rtdb.firebaseio.com';
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;}
@@ -107,21 +112,25 @@ const STATUS_LABELS = {
 };
 
 // ── STORAGE ──────────────────────────────────────────────────────────────────
+// Uses Firebase Realtime Database when window.FIREBASE_URL is set.
+// Falls back to localStorage for single-device use.
+function fbKey(key) { return key.replace(/[.#$[\]/]/g, '_'); }
 async function kvGet(key) {
-  if (window.CAMP_API) {
+  const fb = window.FIREBASE_URL;
+  if (fb) {
     try {
-      const r = await fetch(`${window.CAMP_API}/kv/${encodeURIComponent(key)}`);
-      const t = await r.text();
-      return t === 'null' ? null : JSON.parse(t);
+      const r = await fetch(`${fb}/camp/${fbKey(key)}.json`);
+      return r.json();
     } catch { return null; }
   }
   const v = localStorage.getItem(key);
   return v ? JSON.parse(v) : null;
 }
 async function kvPut(key, value) {
-  if (window.CAMP_API) {
+  const fb = window.FIREBASE_URL;
+  if (fb) {
     try {
-      await fetch(`${window.CAMP_API}/kv/${encodeURIComponent(key)}`, {
+      await fetch(`${fb}/camp/${fbKey(key)}.json`, {
         method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(value),
       });
     } catch {}
@@ -212,7 +221,7 @@ async function saveAndRender(key, val) {
 
 // Poll every 8s for multi-device sync
 setInterval(async () => {
-  if (!window.CAMP_API) return;
+  if (!window.FIREBASE_URL) return;
   const [campers, staff, volunteers, events, staffEvents] = await Promise.all([
     kvGet(KEYS.campers), kvGet(KEYS.staff), kvGet(KEYS.volunteers),
     kvGet(KEYS.events), kvGet(KEYS.staffEvents),
