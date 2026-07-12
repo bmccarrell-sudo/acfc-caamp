@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="38" fill="#E8175D"/>
-  <text x="96" y="130" font-size="100" text-anchor="middle" font-family="system-ui">⭐</text>
-</svg>
+{
+  "name": "Shine Squad Check-In",
+  "short_name": "Shine Squad",
+  "description": "A Catalyst For Change \u00b7 Shine Squad Camp Management",
+  "start_url": "/shine.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FDF5F8",
+  "theme_color": "#E8175D",
+  "icons": [
+    {
+      "src": "/shine/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

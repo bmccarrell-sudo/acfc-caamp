@@ -1,16 +1,16 @@
 {
-  "name": "Shine Squad Check-In",
-  "short_name": "Shine Squad",
-  "description": "A Catalyst For Change \u00b7 Shine Squad Camp Management",
-  "start_url": "/shine.html",
+  "name": "Launch Pad Leadership Check-In",
+  "short_name": "Launch Pad",
+  "description": "A Catalyst For Change \u00b7 Launch Pad Leadership Camp Management",
+  "start_url": "/launch.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FDF5F8",
-  "theme_color": "#E8175D",
+  "background_color": "#F2F8F3",
+  "theme_color": "#43A832",
   "icons": [
     {
-      "src": "/shine/icon.svg",
+      "src": "/launch/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
