@@ -1,10 +1,4 @@
-# Cloudflare Pages URL rewrites
-# Serves the app without showing .html in the address bar
-# 200 = rewrite (URL stays clean, no browser redirect)
-
-/shine    /shine.html    200
-/launch   /launch.html   200
-
-# Redirect old .html URLs to clean versions (optional)
-/shine.html    /shine    301
-/launch.html   /launch   301
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="38" fill="#E8175D"/>
+  <text x="96" y="130" font-size="100" text-anchor="middle" font-family="system-ui">⭐</text>
+</svg>

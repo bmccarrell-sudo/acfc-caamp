@@ -1,70 +1,64 @@
 /**
- * camp-worker.js — Standalone Cloudflare Worker
- * ─────────────────────────────────────────────
- * Paste this entire file into the Cloudflare Workers editor.
- * See DEPLOY.md Step 2 for instructions.
+ * _worker.js — Cloudflare Pages Worker
  *
- * This worker provides a simple KV API for the camp check-in apps.
- * It runs independently of Cloudflare Pages.
+ * Handles KV read/write for the camp check-in apps.
+ * Static assets (HTML, JS, CSS) are served automatically via env.ASSETS.
  *
- * Routes:
- *   GET    /kv/:key  → read value
- *   PUT    /kv/:key  → write value (body = JSON)
- *   DELETE /kv/:key  → delete value
+ * This file works with Cloudflare Pages Direct Upload.
+ * The CAMP_KV binding is configured in the Pages project settings.
  */
 
 const CORS = {
-  "Content-Type":                "application/json",
-  "Cache-Control":               "no-store",
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods":"GET, PUT, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers":"Content-Type",
+  "Content-Type":  "application/json",
+  "Cache-Control": "no-store",
 };
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // CORS preflight
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers: CORS });
-    }
+    // ── KV API routes ─────────────────────────────────────────────────────────
+    if (url.pathname.startsWith("/api/kv/")) {
+      const key = decodeURIComponent(url.pathname.slice("/api/kv/".length));
 
-    // Only handle /kv/ routes
-    if (!url.pathname.startsWith("/kv/")) {
-      return new Response("Camp KV API — use /kv/:key", { status: 200 });
-    }
+      // GET — read a value
+      if (request.method === "GET") {
+        try {
+          const value = await env.CAMP_KV.get(key);
+          return new Response(value ?? "null", { headers: CORS });
+        } catch {
+          return new Response("null", { status: 500, headers: CORS });
+        }
+      }
 
-    const key = decodeURIComponent(url.pathname.slice(4)); // strip "/kv/"
+      // PUT — write a value
+      if (request.method === "PUT") {
+        try {
+          const body = await request.text();
+          await env.CAMP_KV.put(key, body);
+          return new Response('{"ok":true}', { headers: CORS });
+        } catch {
+          return new Response('{"ok":false}', { status: 500, headers: CORS });
+        }
+      }
 
-    if (request.method === "GET") {
-      try {
-        const value = await env.CAMP_KV.get(key);
-        return new Response(value ?? "null", { headers: CORS });
-      } catch {
-        return new Response("null", { status: 500, headers: CORS });
+      // DELETE — remove a value
+      if (request.method === "DELETE") {
+        try {
+          await env.CAMP_KV.delete(key);
+          return new Response('{"ok":true}', { headers: CORS });
+        } catch {
+          return new Response('{"ok":false}', { status: 500, headers: CORS });
+        }
+      }
+
+      // OPTIONS — CORS preflight
+      if (request.method === "OPTIONS") {
+        return new Response(null, { headers: CORS });
       }
     }
 
-    if (request.method === "PUT") {
-      try {
-        const body = await request.text();
-        await env.CAMP_KV.put(key, body);
-        return new Response('{"ok":true}', { headers: CORS });
-      } catch {
-        return new Response('{"ok":false}', { status: 500, headers: CORS });
-      }
-    }
-
-    if (request.method === "DELETE") {
-      try {
-        await env.CAMP_KV.delete(key);
-        return new Response('{"ok":true}', { headers: CORS });
-      } catch {
-        return new Response('{"ok":false}', { status: 500, headers: CORS });
-      }
-    }
-
-    return new Response("Method not allowed", { status: 405, headers: CORS });
+    // ── Everything else → serve static files ─────────────────────────────────
+    return env.ASSETS.fetch(request);
   },
 };
