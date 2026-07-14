@@ -1,103 +1,249 @@
-# ACFC Camp Check-In · Cloudflare Direct Upload
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#2D0840" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>A Catalyst For Change · Camp Check-In</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-Two steps. No CLI, no build process.
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #FFF9E6;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-─────────────────────────────────────────────────────────
-STEP 1 — Upload static files to Cloudflare Pages
-─────────────────────────────────────────────────────────
+    /* ── Header ── */
+    header {
+      background: #2D0840;
+      padding: 20px 24px 18px;
+      text-align: center;
+      border-bottom: 4px solid #FFD700;
+    }
 
-1. Go to dash.cloudflare.com
-2. Left sidebar → Workers & Pages → Create application
-3. Click the Pages tab → Upload assets
-4. Name your project (e.g. acfc-camp-checkin)
-5. Upload THIS zip file
-6. Click Deploy site
+    .org-name {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #FFD700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
 
-Your hub page is live immediately at:
-  https://acfc-camp-checkin.pages.dev/
+    .app-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
 
-The apps work right now using each device's local storage.
-If you only use ONE device per camp, you're done.
+    .app-sub {
+      font-size: 12px;
+      color: #C8A8E0;
+      margin-top: 3px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
 
-─────────────────────────────────────────────────────────
-STEP 2 — Add shared database (for multiple devices)
-─────────────────────────────────────────────────────────
+    /* ── Body ── */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px 24px;
+      gap: 18px;
+    }
 
-This syncs data between all staff phones and tablets.
+    .prompt {
+      font-size: 14px;
+      font-weight: 600;
+      color: #6B3A8E;
+      letter-spacing: 0.04em;
+      text-align: center;
+      text-transform: uppercase;
+    }
 
-── 2a. Create a KV namespace ──
+    /* ── Camp cards ── */
+    .camp-link {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      text-decoration: none;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      transition: transform 0.15s, box-shadow 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-1. Cloudflare dashboard → Workers & Pages → KV
-2. Create namespace → name it camp-kv → Add
+    .camp-link:active {
+      transform: scale(0.97);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
 
-── 2b. Create the Worker ──
+    /* ── Shine Squad card ── */
+    .shine {
+      background: linear-gradient(135deg, #F50058 0%, #E8175D 50%, #FF4081 100%);
+    }
 
-1. Left sidebar → Workers & Pages → Create application
-2. Click the Workers tab → Create Worker
-3. Name it camp-api → Deploy
-4. Click "Edit code"
-5. Delete all the default code
-6. Open camp-worker.js from this zip → copy the entire file
-7. Paste it into the editor → click Save and deploy
-8. Note your worker URL: https://camp-api.YOUR-NAME.workers.dev
+    /* ── Launch Pad card ── */
+    .launch {
+      background: linear-gradient(135deg, #2E7D32 0%, #43A832 50%, #66BB6A 100%);
+    }
 
-── 2c. Bind KV to the Worker ──
+    .card-inner {
+      padding: 28px 28px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
 
-1. In the camp-api Worker → Settings → Bindings
-2. Add binding → KV Namespace
-   Variable name:  CAMP_KV
-   KV namespace:   camp-kv
-3. Save and deploy again
+    .card-emoji {
+      font-size: 56px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.2));
+    }
 
-── 2d. Connect the apps to the Worker ──
+    .card-text { flex: 1; }
 
-Open shine.html from this zip in any text editor.
-Find this line (near the bottom of <head>):
+    .card-name {
+      font-size: 26px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
 
-  window.CAMP_API = '';
+    .card-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.85);
+      margin-top: 5px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
 
-Change it to your worker URL:
+    .card-arrow {
+      font-size: 28px;
+      color: rgba(255,255,255,0.7);
+      flex-shrink: 0;
+    }
 
-  window.CAMP_API = 'https://camp-api.YOUR-NAME.workers.dev';
+    /* ── Stripe at bottom of each card ── */
+    .card-stripe {
+      padding: 8px 28px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
 
-Do the same for launch.html.
+    .shine  .card-stripe { background: rgba(0,0,0,0.15); color: rgba(255,255,255,0.9); }
+    .launch .card-stripe { background: rgba(0,0,0,0.15); color: rgba(255,255,255,0.9); }
 
-── 2e. Re-upload the two updated HTML files ──
+    /* ── Info note ── */
+    .note {
+      font-size: 12px;
+      color: #9B7AB8;
+      text-align: center;
+      max-width: 320px;
+      line-height: 1.5;
+      padding: 0 16px;
+    }
 
-1. Your Pages project → Deployments → Create new deployment
-2. Upload JUST the two updated files:  shine.html  launch.html
-3. Deploy
+    /* ── Footer ── */
+    footer {
+      background: #2D0840;
+      padding: 16px 24px;
+      text-align: center;
+    }
 
-All devices now share the same live database.
+    .footer-text {
+      font-size: 11px;
+      color: #9070B0;
+      letter-spacing: 0.06em;
+    }
 
-─────────────────────────────────────────────────────────
-YOUR URLS
-─────────────────────────────────────────────────────────
+    .footer-text strong {
+      color: #FFD700;
+    }
 
-  yourproject.pages.dev/         Hub — staff choose camp
-  yourproject.pages.dev/shine    Shine Squad Check-In
-  yourproject.pages.dev/launch   Launch Pad Check-In
+    /* ── Date/info banner ── */
+    .info-banner {
+      background: #2D0840;
+      color: #E8C8FF;
+      padding: 10px 20px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
 
-─────────────────────────────────────────────────────────
-ADD TO HOMESCREEN (PWA)
-─────────────────────────────────────────────────────────
+    .info-banner strong { color: #FFD700; }
+  </style>
+</head>
+<body>
 
-iPhone/iPad:  Safari → Share → Add to Home Screen
-Android:      Chrome → Menu (⋮) → Add to Home screen
+  <header>
+    <div class="org-name">A Catalyst For Change</div>
+    <div class="app-title">Camp Check-In</div>
+    <div class="app-sub">Staff Portal · Summer 2025</div>
+  </header>
 
-Opens full-screen, no browser bar, like a native app.
+  <div class="info-banner">
+    <strong>July 20–24, 2025</strong> &nbsp;·&nbsp; Dallas College, Mountain View Campus
+  </div>
 
-─────────────────────────────────────────────────────────
-ADMIN PIN
-─────────────────────────────────────────────────────────
+  <main>
+    <div class="prompt">Select your camp</div>
 
-Default PIN: 1234
-Change it inside either app after first login.
-Shine Squad and Launch Pad have independent PINs and data.
+    <!-- Shine Squad -->
+    <a href="/shine" class="camp-link shine">
+      <div class="card-inner">
+        <div class="card-emoji">⭐</div>
+        <div class="card-text">
+          <div class="card-name">Shine Squad</div>
+          <div class="card-sub">Cheer &amp; Dance Camp<br>Girls · 1st–5th Grade</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="card-stripe">Check-In · Restroom · Aftercare · Pickup</div>
+    </a>
 
-─────────────────────────────────────────────────────────
-CUSTOM DOMAIN (optional)
-─────────────────────────────────────────────────────────
+    <!-- Launch Pad -->
+    <a href="/launch" class="camp-link launch">
+      <div class="card-inner">
+        <div class="card-emoji">🚀</div>
+        <div class="card-text">
+          <div class="card-name">Launch Pad</div>
+          <div class="card-sub">Leadership Academy<br>Boys &amp; Girls · Ages 11–16</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="card-stripe">Check-In · Restroom · Aftercare · Pickup</div>
+    </a>
 
-Pages project → Custom domains → Add camp.acatalyst4changetx.org
-Cloudflare sets up SSL automatically. Free.
+    <p class="note">
+      Tap your camp above. Each camp has its own<br>
+      independent check-in system and data.
+    </p>
+  </main>
+
+  <footer>
+    <div class="footer-text">
+      <strong>A Catalyst For Change</strong> &nbsp;·&nbsp; acatalyst4changetx.org<br>
+      Empowering Youth · Building Futures
+    </div>
+  </footer>
+
+</body>
+</html>
