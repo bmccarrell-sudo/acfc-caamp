@@ -112,31 +112,39 @@ const STATUS_LABELS = {
 };
 
 // ── STORAGE ──────────────────────────────────────────────────────────────────
-// Uses Firebase Realtime Database when window.FIREBASE_URL is set.
-// Falls back to localStorage for single-device use.
+// Firebase Realtime Database for cross-device sync.
+// Falls back to localStorage if Firebase is unreachable.
 function fbKey(key) { return key.replace(/[.#$[\]/]/g, '_'); }
+
+let SYNC_OK = null; Object.defineProperty(window,"SYNC_OK",{get:()=>SYNC_OK,set:v=>{SYNC_OK=v;}}); // null=unknown, true=connected, false=error
+
 async function kvGet(key) {
   const fb = window.FIREBASE_URL;
   if (fb) {
     try {
       const r = await fetch(`${fb}/camp/${fbKey(key)}.json`);
-      return r.json();
-    } catch { return null; }
+      if (r.ok) { SYNC_OK = true; return r.json(); }
+      SYNC_OK = false;
+    } catch { SYNC_OK = false; }
   }
-  const v = localStorage.getItem(key);
+  // localStorage fallback
+  const v = localStorage.getItem('acfc-' + key);
   return v ? JSON.parse(v) : null;
 }
+
 async function kvPut(key, value) {
   const fb = window.FIREBASE_URL;
   if (fb) {
     try {
-      await fetch(`${fb}/camp/${fbKey(key)}.json`, {
+      const r = await fetch(`${fb}/camp/${fbKey(key)}.json`, {
         method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(value),
       });
-    } catch {}
-    return;
+      if (r.ok) { SYNC_OK = true; localStorage.setItem('acfc-' + key, JSON.stringify(value)); return; }
+      SYNC_OK = false;
+    } catch { SYNC_OK = false; }
   }
-  localStorage.setItem(key, JSON.stringify(value));
+  // localStorage fallback (always save locally as backup)
+  localStorage.setItem('acfc-' + key, JSON.stringify(value));
 }
 
 // ── HELPERS ───────────────────────────────────────────────────────────────────
@@ -1523,5 +1531,27 @@ function buildApp() {
 // ── BOOT ──────────────────────────────────────────────────────────────────────
 loadData();
 </script>
+
+  <!-- Sync status dot - shows in header -->
+  <style>
+    #sync-badge {
+      position: fixed; top: 8px; right: 12px; z-index: 9999;
+      font-size: 11px; font-weight: 700; padding: 3px 10px;
+      border-radius: 12px; letter-spacing: 0.04em;
+      background: #1a1a1a; color: #aaa; border: 1px solid #333;
+    }
+    #sync-badge.ok  { background:#0f3320; color:#4ade80; border-color:#4ade80; }
+    #sync-badge.err { background:#3b0a0a; color:#f87171; border-color:#f87171; }
+  </style>
+  <div id="sync-badge">● SYNC</div>
+  <script>
+    setInterval(() => {
+      const el = document.getElementById('sync-badge');
+      if (!el) return;
+      if (window.SYNC_OK === true)  { el.className='ok';  el.textContent='● SYNCED'; }
+      if (window.SYNC_OK === false) { el.className='err'; el.textContent='✕ SYNC ERROR'; }
+    }, 2000);
+  </script>
+
 </body>
 </html>
