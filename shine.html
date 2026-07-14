@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Launch Pad" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#E8175D" />
-  <link rel="manifest" href="/shine/manifest.json" />
-  <link rel="apple-touch-icon" href="/shine/icon.svg" />
-  <title>Shine Squad · Check-In</title>
+  <meta name="theme-color" content="#43A832" />
+  <link rel="manifest" href="/launch/manifest.json" />
+  <link rel="apple-touch-icon" href="/launch/icon.svg" />
+  <title>Launch Pad · Check-In</title>
   <script>
     // Paste your Firebase Realtime Database URL below.
     // Get it from: console.firebase.google.com → your project → Realtime Database
@@ -20,7 +20,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;}
-    body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#FDF5F8;color:#0A180C;-webkit-tap-highlight-color:transparent;}
+    body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#F2F8F3;color:#0A180C;-webkit-tap-highlight-color:transparent;}
     input,textarea,button{font-family:inherit;}
     input::placeholder,textarea::placeholder{color:#8EA893;}
     ::-webkit-scrollbar{width:4px;}
@@ -33,13 +33,13 @@
 <div id="root"></div>
 <script type="module">
 // ── CONFIG ──────────────────────────────────────────────────────────────────
-const CAMP_ID   = 'shine';
-const CAMP_NAME = 'Shine Squad';
-const CAMP_ICON = '⭐';
+const CAMP_ID   = 'launch';
+const CAMP_NAME = 'Launch Pad Leadership';
+const CAMP_ICON = '🚀';
 const THEME = {
-  bg:'#FDF5F8', surface:'#FDE8EF', card:'#FFFFFF', border:'#F5A7C0',
-  shadow:'0 1px 4px rgba(80,0,30,0.09)', text:'#1A040C', sub:'#6B0025',
-  muted:'#8A4060', navy:'#2D0840', green:'#E8175D', greenDk:'#A0003A',
+  bg:'#F2F8F3', surface:'#E3EFE5', card:'#FFFFFF', border:'#B4D8BA',
+  shadow:'0 1px 4px rgba(0,50,20,0.09)', text:'#0A180C', sub:'#0F4020',
+  muted:'#5A7D62', navy:'#081C30', green:'#43A832', greenDk:'#1C7A0A',
   blue:'#1565C0', blueDk:'#0D47A1', purple:'#6A1B9A', purpleDk:'#4A0D7A',
   yellow:'#FFD700', yellowDk:'#7A6200', grey:'#C2C2C2', red:'#DC2626',
   redBg:'#FEF2F2', redBdr:'#FECACA', alertBg:'#FFFBEB', alertBdr:'#F59E0B',
